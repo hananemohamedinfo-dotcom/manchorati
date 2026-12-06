@@ -378,14 +378,17 @@ function updateNavbarAuthUI() {
 
     if (currentAuthUser) {
         const name = currentProfileData?.authorName || currentAuthUser.displayName || "الكاتب";
-        const uname = currentProfileData?.authorUsername || "user";
+        const uname = currentProfileData?.authorUsername || (currentAuthUser.email ? currentAuthUser.email.split('@')[0] : "user");
         const photo = currentProfileData?.authorPhotoUrl || currentAuthUser.photoURL || "";
-        const initial = name[0] || "ك";
+        const initial = (name[0] || "ك").replace(/'/g, "");
 
-        let avatarHtml = `<div class="fb-user-thumb" style="width:38px; height:38px; font-size:14px; cursor:pointer;">${initial}</div>`;
+        let avatarHtml = `<div class="fb-user-thumb" style="width:38px; height:38px; font-size:14px; cursor:pointer; flex-shrink:0;">${initial}</div>`;
         if (photo && (photo.startsWith('http') || photo.startsWith('data:'))) {
-            avatarHtml = `<div class="fb-user-thumb" style="width:38px; height:38px; padding:0; overflow:hidden; cursor:pointer;"><img src="${photo}" alt="${name}" style="width:100%;height:100%;object-fit:cover;"></div>`;
+            avatarHtml = `<div class="fb-user-thumb" style="width:38px; height:38px; padding:0; overflow:hidden; cursor:pointer; flex-shrink:0;"><img src="${photo}" alt="${name}" referrerpolicy="no-referrer" onerror="this.remove(); this.parentElement.textContent='${initial}';" style="width:100%;height:100%;object-fit:cover;"></div>`;
         }
+
+        const existingGlobalPop = document.getElementById("profileDropdown");
+        const needsInlinePop = !existingGlobalPop || authContainer.contains(existingGlobalPop);
 
         authContainer.innerHTML = `
             <div style="position:relative; display:flex; align-items:center; gap:8px;">
@@ -396,6 +399,7 @@ function updateNavbarAuthUI() {
                         <div style="font-size:11px; color:var(--text-secondary);">@${uname}</div>
                     </div>
                 </div>
+                ${needsInlinePop ? '<div id="profileDropdown" class="fb-dropdown-popover" style="top:48px; left:0; right:auto; min-width:240px;"></div>' : ''}
             </div>
         `;
 
@@ -418,7 +422,7 @@ function updateNavbarAuthUI() {
                     <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
                     <span>استوديو التصميم</span>
                 </a>
-                <a href="#" onclick="openSavedPostsModal(); return false;" class="fb-dropdown-item">
+                <a href="index.html?view=saved" onclick="if(typeof openSavedPostsModal==='function'){openSavedPostsModal(); return false;}" class="fb-dropdown-item">
                     <svg viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
                     <span>منشوراتي المحفوظة</span>
                 </a>
